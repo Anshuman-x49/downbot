@@ -1,0 +1,27 @@
+import bcrypt from "bcryptjs";
+
+/** Generates a salt used to hash passwords and tokens. */
+function generateSalt() {
+  // Ten rounds set the work factor used by bcrypt for these hashes.
+  return bcrypt.genSalt(10);
+}
+
+/** Returns a bcrypt hash of the supplied value. */
+async function hash({ input }: { input: string }) {
+  const salt = await generateSalt();
+  // A fresh salt ensures identical inputs do not produce identical hashes.
+  return await bcrypt.hash(input, salt);
+}
+
+async function verify({
+  userInput,
+  userData,
+}: {
+  userInput: string;
+  userData: string;
+}) {
+  // Compare the submitted value without exposing the stored hash.
+  return await bcrypt.compare(userInput, userData);
+}
+
+export { hash, verify };
