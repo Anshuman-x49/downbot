@@ -10,6 +10,7 @@ import { hash, verify } from "../utils/auth/Hash.js";
 import generateAuthToken from "../utils/auth/generateTokens.js";
 import type { Types } from "mongoose";
 import { COOKIE_OPTIONS, verifyRefreshToken } from "../utils/auth/jwt.js";
+import sendSuccess from "../utils/api/ApiResponse.js";
 
 /** Checks for an existing account, stores the new user, and returns auth tokens. */
 const userRegisterController = async (req: Request, res: Response) => {
@@ -129,8 +130,35 @@ const userRefreshTokenController = async (req: Request, res: Response) => {
   return generateAuthToken(user, res, 200, "Refresh token rotate successfully");
 };
 
+const getUserController = async (req: Request, res: Response) => {
+  const userId = req.user?.userId;
+  if (!userId) {
+    throw new AppError(401, "Unauthorized");
+  }
+
+  const user = await getUserById({ userId });
+
+  if (!user) {
+    throw new AppError(404, "User not found");
+  }
+
+  return sendSuccess({
+    res,
+    statusCode: 200,
+    message: "User details retrieved successfully",
+    data: {
+      user: {
+        id: user._id,
+        name: user.name,
+        email: user.email,
+      },
+    },
+  });
+};
+
 export {
   userRegisterController,
   userLoginController,
   userRefreshTokenController,
+  getUserController,
 };

@@ -1,5 +1,7 @@
 import { Router } from "express";
+import authMiddleware from "../middlewares/auth.middleware.js";
 import {
+  getUserController,
   userLoginController,
   userRefreshTokenController,
   userRegisterController,
@@ -26,6 +28,7 @@ router.post("/register", userRegisterValidator, userRegisterController);
  */
 router.post("/login", userLoginValidator, userLoginController);
 
+router.get("/getMe", authMiddleware, getUserController);
 
 /**
  * Rotates the access and refresh tokens using the refresh-token cookie.
