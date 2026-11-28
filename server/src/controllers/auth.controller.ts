@@ -156,9 +156,76 @@ const getUserController = async (req: Request, res: Response) => {
   });
 };
 
+const userLogoutController = async (req: Request, res: Response) => {
+  const refreshToken: string = req.cookies?.refreshToken;
+
+  let userId: Types.ObjectId | string;
+  try {
+    // Verify the token signature and expiry before trusting its user ID.
+    ({ userId } = await verifyRefreshToken({ token: refreshToken }));
+  } catch (error) {
+    if (
+      error instanceof Error &&
+      (error.name === "JsonWebTokenError" || error.name === "TokenExpiredError")
+    ) {
+      throw new AppError(401, "Invalid or expired refresh token", [
+        {
+          path: "refreshToken",
+          msg: error.message,
+        },
+      ]);
+    }
+    throw error;
+  }
+
+  // Get the user from the database and check if the refresh token matches
+  const user = await getUserById({ userId, select: "+refreshTokenHash" });
+  if (!user || !user.refreshTokenHash) {
+    throw new AppError(401, "Invalid refresh token", [
+      {
+        path: "refreshToken",
+        msg: "Session expired or user not found",
+      },
+    ]);
+  }
+
+  const isTokenValid = await verify({
+    userInput: refreshToken,
+    userData: user.refreshTokenHash,
+  });
+
+  if (!isTokenValid) {
+    // Invalidate refresh token in database
+    await updateRefreshToken({ userId: user._id, refreshTokenHash: null });
+
+    // Clear refresh token cookie
+    res.clearCookie("refreshToken", COOKIE_OPTIONS as CookieOptions);
+
+    throw new AppError(401, "Invalid refresh token", [
+      {
+        path: "refreshToken",
+        msg: "Refresh token does not match active session",
+      },
+    ]);
+  }
+
+  // Invalidate refresh token in database
+  await updateRefreshToken({ userId: user._id, refreshTokenHash: null });
+
+  // Clear refresh token cookie
+  res.clearCookie("refreshToken", COOKIE_OPTIONS as CookieOptions);
+
+  sendSuccess({
+    res,
+    statusCode: 200,
+    message: "User logged out successfully",
+  });
+};
+
 export {
   userRegisterController,
   userLoginController,
-  userRefreshTokenController,
   getUserController,
+  userRefreshTokenController,
+  userLogoutController,
 };

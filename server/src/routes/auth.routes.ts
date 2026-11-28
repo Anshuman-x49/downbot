@@ -3,6 +3,7 @@ import authMiddleware from "../middlewares/auth.middleware.js";
 import {
   getUserController,
   userLoginController,
+  userLogoutController,
   userRefreshTokenController,
   userRegisterController,
 } from "../controllers/auth.controller.js";
@@ -40,5 +41,7 @@ router.post(
   userRefreshTokenValidator,
   userRefreshTokenController,
 );
+
+router.post("/logout", userLogoutController);
 
 export default router;
