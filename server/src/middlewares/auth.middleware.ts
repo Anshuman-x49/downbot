@@ -13,12 +13,13 @@ declare global {
   }
 }
 
+/** Verifies a Bearer access token and attaches the decoded user ID to the request. */
 const authMiddleware = async (
   req: Request,
   _res: Response,
   next: NextFunction,
 ) => {
-  // get token from header
+  // Read the authorization scheme and token from the request header.
   const [scheme, token] = req.headers.authorization?.split(" ") ?? [];
 
   if (scheme !== "Bearer" || !token) {
@@ -26,8 +27,10 @@ const authMiddleware = async (
   }
 
   try {
+    // Reject invalid signatures, malformed claims, and expired access tokens.
     const decoded = await verifyAccessToken({ token });
 
+    // Make the verified user available to protected controllers.
     req.user = decoded;
     
     next();

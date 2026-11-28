@@ -12,6 +12,60 @@ import type { Types } from "mongoose";
 import { COOKIE_OPTIONS, verifyRefreshToken } from "../utils/auth/jwt.js";
 import sendSuccess from "../utils/api/ApiResponse.js";
 
+/** Resolves a refresh token to its user and rejects missing or mismatched sessions. */
+async function getRefreshTokenUser(refreshToken: string, res: Response) {
+  let userId: Types.ObjectId | string;
+  try {
+    // Verify the token signature and expiry before trusting its user ID.
+    ({ userId } = await verifyRefreshToken({ token: refreshToken }));
+  } catch (error) {
+    if (
+      error instanceof Error &&
+      (error.name === "JsonWebTokenError" || error.name === "TokenExpiredError")
+    ) {
+      throw new AppError(401, "Invalid or expired refresh token", [
+        {
+          path: "refreshToken",
+          msg: error.message,
+        },
+      ]);
+    }
+    throw error;
+  }
+
+  // Load the user together with the refresh-token hash needed for validation.
+  const user = await getUserById({ userId, select: "+refreshTokenHash" });
+  if (!user || !user.refreshTokenHash) {
+    throw new AppError(401, "Invalid refresh token", [
+      {
+        path: "refreshToken",
+        msg: "Session expired or user not found",
+      },
+    ]);
+  }
+
+  // Compare the presented cookie against the hash stored for this session.
+  const isTokenValid = await verify({
+    userInput: refreshToken,
+    userData: user.refreshTokenHash,
+  });
+
+  if (!isTokenValid) {
+    // Revoke the persisted session and remove the browser cookie.
+    await updateRefreshToken({ userId: user._id, refreshTokenHash: null });
+    res.clearCookie("refreshToken", COOKIE_OPTIONS as CookieOptions);
+
+    throw new AppError(401, "Invalid refresh token", [
+      {
+        path: "refreshToken",
+        msg: "Refresh token does not match active session",
+      },
+    ]);
+  }
+
+  return user;
+}
+
 /** Checks for an existing account, stores the new user, and returns auth tokens. */
 const userRegisterController = async (req: Request, res: Response) => {
   const { name, email, password } = req.body;
@@ -75,67 +129,21 @@ const userLoginController = async (req: Request, res: Response) => {
 /** Validates the refresh cookie, checks its stored hash, and rotates both tokens. */
 const userRefreshTokenController = async (req: Request, res: Response) => {
   const refreshToken: string = req.cookies?.refreshToken;
-
-  let userId: Types.ObjectId | string;
-  try {
-    // Verify the token signature and expiry before trusting its user ID.
-    ({ userId } = await verifyRefreshToken({ token: refreshToken }));
-  } catch (error) {
-    if (
-      error instanceof Error &&
-      (error.name === "JsonWebTokenError" || error.name === "TokenExpiredError")
-    ) {
-      throw new AppError(401, "Invalid or expired refresh token", [
-        {
-          path: "refreshToken",
-          msg: error.message,
-        },
-      ]);
-    }
-    throw error;
-  }
-
-  // Get the user from the database and check if the refresh token matches
-  const user = await getUserById({ userId, select: "+refreshTokenHash" });
-  if (!user || !user.refreshTokenHash) {
-    throw new AppError(401, "Invalid refresh token", [
-      {
-        path: "refreshToken",
-        msg: "Session expired or user not found",
-      },
-    ]);
-  }
-
-  const isTokenValid = await verify({
-    userInput: refreshToken,
-    userData: user.refreshTokenHash,
-  });
-
-  if (!isTokenValid) {
-    // Invalidate refresh token in database
-    await updateRefreshToken({ userId: user._id, refreshTokenHash: null });
-
-    // Clear refresh token cookie
-    res.clearCookie("refreshToken", COOKIE_OPTIONS as CookieOptions);
-
-    throw new AppError(401, "Invalid refresh token", [
-      {
-        path: "refreshToken",
-        msg: "Refresh token does not match active session",
-      },
-    ]);
-  }
+  const user = await getRefreshTokenUser(refreshToken, res);
 
   // Reissue both tokens to rotate the refresh-token cookie and access token.
   return generateAuthToken(user, res, 200, "Refresh token rotate successfully");
 };
 
+/** Returns the authenticated user's public account details. */
 const getUserController = async (req: Request, res: Response) => {
+  // The auth middleware attaches the verified user ID to the request.
   const userId = req.user?.userId;
   if (!userId) {
     throw new AppError(401, "Unauthorized");
   }
 
+  // Fetch only public fields by default, avoiding password and refresh-token data.
   const user = await getUserById({ userId });
 
   if (!user) {
@@ -156,60 +164,13 @@ const getUserController = async (req: Request, res: Response) => {
   });
 };
 
+/** Invalidates the current session and clears the refresh-token cookie. */
 const userLogoutController = async (req: Request, res: Response) => {
   const refreshToken: string = req.cookies?.refreshToken;
+  // Validate the cookie and resolve the user before revoking the session.
+  const user = await getRefreshTokenUser(refreshToken, res);
 
-  let userId: Types.ObjectId | string;
-  try {
-    // Verify the token signature and expiry before trusting its user ID.
-    ({ userId } = await verifyRefreshToken({ token: refreshToken }));
-  } catch (error) {
-    if (
-      error instanceof Error &&
-      (error.name === "JsonWebTokenError" || error.name === "TokenExpiredError")
-    ) {
-      throw new AppError(401, "Invalid or expired refresh token", [
-        {
-          path: "refreshToken",
-          msg: error.message,
-        },
-      ]);
-    }
-    throw error;
-  }
-
-  // Get the user from the database and check if the refresh token matches
-  const user = await getUserById({ userId, select: "+refreshTokenHash" });
-  if (!user || !user.refreshTokenHash) {
-    throw new AppError(401, "Invalid refresh token", [
-      {
-        path: "refreshToken",
-        msg: "Session expired or user not found",
-      },
-    ]);
-  }
-
-  const isTokenValid = await verify({
-    userInput: refreshToken,
-    userData: user.refreshTokenHash,
-  });
-
-  if (!isTokenValid) {
-    // Invalidate refresh token in database
-    await updateRefreshToken({ userId: user._id, refreshTokenHash: null });
-
-    // Clear refresh token cookie
-    res.clearCookie("refreshToken", COOKIE_OPTIONS as CookieOptions);
-
-    throw new AppError(401, "Invalid refresh token", [
-      {
-        path: "refreshToken",
-        msg: "Refresh token does not match active session",
-      },
-    ]);
-  }
-
-  // Invalidate refresh token in database
+  // Remove the server-side refresh hash so this session cannot be reused.
   await updateRefreshToken({ userId: user._id, refreshTokenHash: null });
 
   // Clear refresh token cookie

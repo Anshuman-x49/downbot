@@ -29,6 +29,11 @@ router.post("/register", userRegisterValidator, userRegisterController);
  */
 router.post("/login", userLoginValidator, userLoginController);
 
+/**
+ * Returns the currently authenticated user.
+ * @route GET /api/auth/getMe
+ * @access private
+ */
 router.get("/getMe", authMiddleware, getUserController);
 
 /**
@@ -42,6 +47,11 @@ router.post(
   userRefreshTokenController,
 );
 
+/**
+ * Revokes the refresh session and clears the refresh-token cookie.
+ * @route POST /api/auth/logout
+ * @access private
+ */
 router.post("/logout", userLogoutController);
 
 export default router;
