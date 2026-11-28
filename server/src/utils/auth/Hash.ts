@@ -7,7 +7,7 @@ function generateSalt() {
 }
 
 /** Returns a bcrypt hash of the supplied value. */
-async function hash({ input }: { input: string }) {
+async function hash({ input }: { input: string }):Promise<string> {
   const salt = await generateSalt();
   // A fresh salt ensures identical inputs do not produce identical hashes.
   return await bcrypt.hash(input, salt);
@@ -19,7 +19,7 @@ async function verify({
 }: {
   userInput: string;
   userData: string;
-}) {
+}): Promise<Boolean> {
   // Compare the submitted value without exposing the stored hash.
   return await bcrypt.compare(userInput, userData);
 }

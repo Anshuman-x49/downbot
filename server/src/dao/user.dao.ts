@@ -48,4 +48,18 @@ async function updateRefreshToken({
     .exec();
 }
 
-export { createUser, findUserByEmail, updateRefreshToken };
+async function getUserById({
+  userId,
+  select,
+}: {
+  userId: Types.ObjectId | string;
+  select?: string;
+}) {
+  const query = userModel.findById(userId);
+  if (select) {
+    query.select(select);
+  }
+  return await query.exec();
+}
+
+export { createUser, findUserByEmail, updateRefreshToken, getUserById };

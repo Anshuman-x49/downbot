@@ -1,10 +1,12 @@
 import { Router } from "express";
 import {
   userLoginController,
+  userRefreshTokenController,
   userRegisterController,
 } from "../controllers/auth.controller.js";
 import {
   userLoginValidator,
+  userRefreshTokenValidator,
   userRegisterValidator,
 } from "../validations/auth.validation.js";
 
@@ -23,5 +25,8 @@ router.post("/register", userRegisterValidator, userRegisterController);
  * @access public
  */
 router.post("/login", userLoginValidator, userLoginController);
+
+
+router.post("/refreshToken", userRefreshTokenValidator, userRefreshTokenController)
 
 export default router;

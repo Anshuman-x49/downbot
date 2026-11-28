@@ -1,4 +1,4 @@
-import { body } from "express-validator";
+import { body, cookie } from "express-validator";
 import { validationMiddleware } from "../middlewares/validation.middleware.js";
 
 /** Validates the name, email, and password in registration requests. */
@@ -48,7 +48,15 @@ const userLoginValidator = [
   validationMiddleware,
 ];
 
-export {
-    userRegisterValidator,
-    userLoginValidator
-}
+const userRefreshTokenValidator = [
+  cookie("refreshToken")
+    .exists()
+    .withMessage("Refresh token is required")
+    .bail()
+    .isJWT()
+    .withMessage("Refresh token is invalid"),
+
+  validationMiddleware,
+];
+
+export { userRegisterValidator, userLoginValidator, userRefreshTokenValidator };
