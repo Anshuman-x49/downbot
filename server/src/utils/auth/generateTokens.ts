@@ -50,7 +50,7 @@ async function generateAuthToken(
   }
 
   // Create the access token; the refresh token is sent separately in a cookie.
-  const accessToken = generateAccessToken({ userId: user._id });
+  const accessToken = await generateAccessToken({ userId: user._id });
   await setRefreshToken({ userId: user._id, res });
 
   return sendSuccess({

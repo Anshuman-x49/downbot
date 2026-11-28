@@ -21,7 +21,7 @@ async function generateAccessToken({
     throw new Error("Access token secret is not configured");
   }
   // Keep access tokens short-lived to limit exposure if one is leaked.
-  return jwt.sign(userId, secret, { expiresIn: "15m" });
+  return jwt.sign({ userId }, secret, { expiresIn: "15m" });
 }
 
 /** Creates a refresh token that can be used to renew authentication. */
