@@ -27,6 +27,15 @@ router.post("/register", userRegisterValidator, userRegisterController);
 router.post("/login", userLoginValidator, userLoginController);
 
 
-router.post("/refreshToken", userRefreshTokenValidator, userRefreshTokenController)
+/**
+ * Rotates the access and refresh tokens using the refresh-token cookie.
+ * @route POST /api/auth/refreshToken
+ * @access public
+ */
+router.post(
+  "/refreshToken",
+  userRefreshTokenValidator,
+  userRefreshTokenController,
+);
 
 export default router;

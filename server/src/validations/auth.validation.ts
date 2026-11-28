@@ -48,6 +48,7 @@ const userLoginValidator = [
   validationMiddleware,
 ];
 
+/** Validates that a well-formed refresh token is present in the request cookie. */
 const userRefreshTokenValidator = [
   cookie("refreshToken")
     .exists()

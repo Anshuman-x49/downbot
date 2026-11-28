@@ -48,6 +48,7 @@ async function updateRefreshToken({
     .exec();
 }
 
+/** Finds a user by ID, optionally selecting fields hidden by the schema. */
 async function getUserById({
   userId,
   select,
@@ -55,10 +56,13 @@ async function getUserById({
   userId: Types.ObjectId | string;
   select?: string;
 }) {
+  // Look up the account identified by the refresh token's user ID.
   const query = userModel.findById(userId);
   if (select) {
+    // Select the hidden refresh-token hash so the controller can compare it.
     query.select(select);
   }
+  // Execute the query and return the user document, or null if it is missing.
   return await query.exec();
 }
 

@@ -13,6 +13,7 @@ async function hash({ input }: { input: string }):Promise<string> {
   return await bcrypt.hash(input, salt);
 }
 
+/** Compares a supplied value with its stored bcrypt hash. */
 async function verify({
   userInput,
   userData,

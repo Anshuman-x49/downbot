@@ -71,11 +71,13 @@ const userLoginController = async (req: Request, res: Response) => {
   return generateAuthToken(user, res, 200, "User logged in successfully");
 };
 
+/** Validates the refresh cookie, checks its stored hash, and rotates both tokens. */
 const userRefreshTokenController = async (req: Request, res: Response) => {
   const refreshToken: string = req.cookies?.refreshToken;
 
   let userId: Types.ObjectId | string;
   try {
+    // Verify the token signature and expiry before trusting its user ID.
     ({ userId } = await verifyRefreshToken({ token: refreshToken }));
   } catch (error) {
     if (
@@ -123,6 +125,7 @@ const userRefreshTokenController = async (req: Request, res: Response) => {
     ]);
   }
 
+  // Reissue both tokens to rotate the refresh-token cookie and access token.
   return generateAuthToken(user, res, 200, "Refresh token rotate successfully");
 };
 
