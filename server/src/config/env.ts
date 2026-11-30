@@ -1,27 +1,55 @@
 import "dotenv/config";
 
-/** Environment variables required before the application can start. */
-const requiredEnv = [
-  "NODE_ENV",
-  "PORT",
-  "MONGO_URI",
-  "ACCESS_TOKEN_SECRET",
-  "REFRESH_TOKEN_SECRET",
-];
+/** Reads a required environment variable, throwing if missing or blank. */
+function requireEnv(name: string): string {
+  const value = process.env[name]?.trim();
+  if (!value) {
+    throw new Error(`Missing required environment variables: ${name}`);
+  }
+  return value;
+}
 
-for (const envName of requiredEnv) {
-  // Fail fast when a required setting is absent or contains only whitespace.
-  if (!process.env[envName]?.trim()) {
-    throw new Error(`Missing required environment variables: ${envName}`);
+const nodeEnv = requireEnv("NODE_ENV");
+const portRaw = requireEnv("PORT");
+const mongoUri = requireEnv("MONGO_URI");
+const accessTokenSecret = requireEnv("ACCESS_TOKEN_SECRET");
+const refreshTokenSecret = requireEnv("REFRESH_TOKEN_SECRET");
+const groqApiKey = requireEnv("GROQ_API_KEY");
+
+const port = Number(portRaw);
+
+if (!Number.isInteger(port) || port < 1 || port > 65535) {
+  throw new Error("PORT must be 1-65535");
+}
+
+if (!/^mongodb(\+srv)?:\/\/\S+$/.test(mongoUri)) {
+  throw new Error("MONGO_URI must be a MongoDB connection string");
+}
+
+for (const [key, secret] of [
+  ["ACCESS_TOKEN_SECRET", accessTokenSecret],
+  ["REFRESH_TOKEN_SECRET", refreshTokenSecret],
+] as const) {
+  if (secret.length < 32) {
+    throw new Error(`${key} must contain at least 32 characters`);
   }
 }
 
-const env = {
-  nodeEnv: process.env.NODE_ENV,
-  port: process.env.PORT,
-  mongoUri: process.env.MONGO_URI,
-  accessTokenSecret: process.env.ACCESS_TOKEN_SECRET,
-  refreshTokenSecret: process.env.REFRESH_TOKEN_SECRET,
-};
+if (accessTokenSecret === refreshTokenSecret) {
+  throw new Error("Access and refresh token secrets must be different");
+}
+
+if(!groqApiKey.startsWith("gsk_")){
+  console.warn("GROQ_API_KEY does not start with the expected gsk_ prefix");
+}
+
+const env = Object.freeze({
+  nodeEnv,
+  port: portRaw,
+  mongoUri,
+  accessTokenSecret,
+  refreshTokenSecret,
+  groqApiKey,
+});
 
 export default env;

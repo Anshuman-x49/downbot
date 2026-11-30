@@ -1,15 +1,15 @@
-import express from "express";
-import type { Application, Request, Response, NextFunction } from "express";
+import express, { type Application } from "express";
 import helmet from "helmet";
 import cookieParse from "cookie-parser";
 import morgan from "morgan";
-import AppError from "../utils/api/AppError.js";
+import { errorHandler } from "../middlewares/error.middleware.js";
+import env from "../config/env.js";
 
 const app: Application = express();
 
 /** Register security, request logging, parsing, and cookie middleware. */
 app.use(helmet());
-app.use(morgan("dev"));
+app.use(morgan(env.nodeEnv === "production" ? "combined" : "dev"));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParse());
@@ -21,33 +21,6 @@ import authRoutes from "../routes/auth.routes.js";
 app.use("/api/auth", authRoutes);
 
 // Centralized error handling middleware
-app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
-  if (err instanceof AppError) {
-    // Keep the status and details defined by the application error.
-    return res.status(err.statusCode).json({
-      message: err.message,
-      ...(err.errors.length > 0 && { errors: err.errors }),
-    });
-  }
-
-  // Handle Mongoose CastError (invalid ObjectId format)
-  if (
-    typeof err === "object" &&
-    err !== null &&
-    "name" in err &&
-    err.name === "CastError"
-  ) {
-    return res.status(400).json({
-      message: "Invalid resource identifier format",
-    });
-  }
-
-  // Log the original error without exposing its details to the client.
-  console.error("Unhandled error:", err);
-  // Send a generic response so internal exception details stay private.
-  return res.status(500).json({
-    message: "Internal server error",
-  });
-});
+app.use(errorHandler);
 
 export default app;
