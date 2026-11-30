@@ -1,7 +1,9 @@
+/** @file Translates application and framework errors into consistent HTTP responses. */
 import type { Request, Response, NextFunction } from "express";
 import env from "../config/env.js";
 import AppError from "../utils/api/AppError.js";
 
+/** Error properties inspected by the centralized error handler. */
 interface ErrorLike {
   name?: unknown;
   code?: unknown;
@@ -10,6 +12,7 @@ interface ErrorLike {
   stack?: unknown;
 }
 
+/** JSON body returned when a request fails. */
 interface ErrorResponseBody {
   success: false;
   message: string;

@@ -1,3 +1,4 @@
+/** @file Provides bcrypt helpers for hashing and verifying passwords and tokens. */
 import bcrypt from "bcryptjs";
 
 /** Generates a salt used to hash passwords and tokens. */

@@ -1,3 +1,5 @@
+/** @file Defines the operational error type returned by API request handlers. */
+
 /** Error carrying an HTTP status and optional details for the API response. */
 export class AppError extends Error {
   public statusCode: number;

@@ -1,3 +1,4 @@
+/** @file Defines and exports the Mongoose user document model. */
 import mongoose from "mongoose";
 
 /** Fields stored for each application user. */

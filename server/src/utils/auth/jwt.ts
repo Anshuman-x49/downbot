@@ -1,3 +1,4 @@
+/** @file Creates and verifies the application's access and refresh JWTs. */
 import jwt from "jsonwebtoken";
 import env from "../../config/env.js";
 import type { Types } from "mongoose";

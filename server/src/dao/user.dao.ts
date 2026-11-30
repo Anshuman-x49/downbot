@@ -1,6 +1,8 @@
+/** @file Provides database operations for user accounts and refresh-token state. */
 import type { Types } from "mongoose";
 import { type IUser, userModel } from "../models/user.model.js";
 
+/** Data accepted when creating a user account. */
 interface createUserData {
   name: string;
   email: string;

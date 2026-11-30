@@ -1,3 +1,4 @@
+/** @file Authenticates requests that provide a valid Bearer access token. */
 import type { Request, Response, NextFunction } from "express";
 import { verifyAccessToken } from "../utils/auth/jwt.js";
 import AppError from "../utils/api/AppError.js";

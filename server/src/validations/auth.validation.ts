@@ -1,3 +1,4 @@
+/** @file Defines request validation chains for authentication endpoints. */
 import { body, cookie } from "express-validator";
 import { validationMiddleware } from "../middlewares/validation.middleware.js";
 

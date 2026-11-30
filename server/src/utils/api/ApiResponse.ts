@@ -1,5 +1,7 @@
+/** @file Provides a consistent JSON format for successful API responses. */
 import type { Response } from "express";
 
+/** Options used to construct a standardized success response. */
 export interface ApiResponseOptions<T = unknown> {
   res: Response;
   statusCode?: number;

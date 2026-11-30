@@ -1,3 +1,4 @@
+/** @file Establishes the application's connection to MongoDB. */
 import mongoose from "mongoose";
 import env from "./env.js";
 
@@ -13,6 +14,8 @@ const connectDB = async () => {
   } catch (error) {
     // Keep connection failures visible for startup troubleshooting.
     console.error("Error connecting to MongoDB:", error);
+    // Rethrow so the caller (server.ts) can exit instead of serving with a broken DB.
+    throw error;
   }
 };
 

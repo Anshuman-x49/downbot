@@ -1,3 +1,4 @@
+/** @file Creates access and refresh tokens and returns the authentication response. */
 import type { CookieOptions, Response } from "express";
 import type { IUser } from "../../models/user.model.js";
 import {
@@ -8,7 +9,7 @@ import {
 import type { Types } from "mongoose";
 import AppError from "../api/AppError.js";
 import { hash } from "./Hash.js";
-import { updateRefreshToken } from "../../dao/user.dao.js";
+import { updateRefreshToken } from "../../DAO/user.dao.js";
 import sendSuccess from "../api/ApiResponse.js";
 
 /** User document shape required by the token-issuing helper. */

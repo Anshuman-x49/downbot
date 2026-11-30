@@ -1,3 +1,4 @@
+/** @file Loads, validates, and exports the application's environment configuration. */
 import "dotenv/config";
 
 /** Reads a required environment variable, throwing if missing or blank. */
@@ -45,7 +46,7 @@ if(!groqApiKey.startsWith("gsk_")){
 
 const env = Object.freeze({
   nodeEnv,
-  port: portRaw,
+  port,
   mongoUri,
   accessTokenSecret,
   refreshTokenSecret,

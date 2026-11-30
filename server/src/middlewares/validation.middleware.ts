@@ -1,3 +1,4 @@
+/** @file Converts express-validator results into application validation errors. */
 import type { Request, Response, NextFunction } from "express";
 import { validationResult } from "express-validator";
 import { AppError } from "../utils/api/AppError.js";
