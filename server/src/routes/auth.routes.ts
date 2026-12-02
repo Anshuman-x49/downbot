@@ -13,8 +13,52 @@ import {
   userRefreshTokenValidator,
   userRegisterValidator,
 } from "../validations/auth.validation.js";
+import passport from "../config/passport.js";
+import { setRefreshToken } from "../utils/auth/generateTokens.js";
+import env from "../config/env.js";
+import type { IUser } from "../models/user.model.js";
 
 const router = Router();
+
+router.get(
+  "/google",
+  passport.authenticate("google", {
+    scope: ["profile", "email"],
+    prompt: "select_account",
+    session: false,
+  }),
+);
+
+router.get(
+  "/google/callback",
+  passport.authenticate("google", {
+    session: false,
+    failureRedirect: `${env.clientUrl}/signin?error=google`,
+  }),
+  async (req, res) => {
+    try {
+      const authenticatedUser = req.user as
+        | (Pick<IUser, "_id"> & { userId?: IUser["_id"] })
+        | undefined;
+      const resolvedUserId =
+        authenticatedUser?._id ?? authenticatedUser?.userId;
+
+      if (!resolvedUserId) {
+        throw new Error("Google authentication did not provide a user ID");
+      }
+
+      // Establish the refresh session; the client rebuilds its session from this cookie
+      await setRefreshToken({
+        userId: resolvedUserId,
+        res,
+      });
+      res.redirect(`${env.clientUrl}/conversation`);
+    } catch (error) {
+      console.error(error);
+      res.redirect(`${env.clientUrl}/signin?error=google`);
+    }
+  },
+);
 
 /**
  * Registers a new user.

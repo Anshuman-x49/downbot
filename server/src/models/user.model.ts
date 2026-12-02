@@ -7,6 +7,8 @@ interface IUser extends mongoose.Document {
   email: string;
   password?: string;
   refreshTokenHash?: string | null;
+  authProvider: "local" | "google";
+  googleId?: string;
 }
 
 /** Mongoose schema defining user fields and their validation rules. */
@@ -35,6 +37,16 @@ const userSchema = new mongoose.Schema<IUser>(
       type: String,
       default: null,
       select: false,
+    },
+    authProvider: {
+      type: String,
+      enum: ["local", "google"],
+      default: "local",
+    },
+    googleId: {
+      type: String,
+      sparse: true,
+      unique: true,
     },
   },
   { timestamps: true },

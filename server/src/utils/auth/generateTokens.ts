@@ -69,4 +69,4 @@ async function generateAuthToken(
   });
 }
 
-export default generateAuthToken
+export { setRefreshToken, generateAuthToken };

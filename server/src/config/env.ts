@@ -16,8 +16,12 @@ const mongoUri = requireEnv("MONGO_URI");
 const accessTokenSecret = requireEnv("ACCESS_TOKEN_SECRET");
 const refreshTokenSecret = requireEnv("REFRESH_TOKEN_SECRET");
 const groqApiKey = requireEnv("GROQ_API_KEY");
+const googleClientId = requireEnv("GOOGLE_CLIENT_ID");
+const googleClientSecret = requireEnv("GOOGLE_CLIENT_SECRET");
+const googleCallbackUrl = requireEnv("GOOGLE_CALLBACK_URL");
+const clientUrl = requireEnv("CLIENT_URL");
 
-const port = Number(portRaw);
+const port = Number(portRaw) || 3000;
 
 if (!Number.isInteger(port) || port < 1 || port > 65535) {
   throw new Error("PORT must be 1-65535");
@@ -51,6 +55,10 @@ const env = Object.freeze({
   accessTokenSecret,
   refreshTokenSecret,
   groqApiKey,
+  googleClientId,
+  googleClientSecret,
+  googleCallbackUrl,
+  clientUrl
 });
 
 export default env;

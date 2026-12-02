@@ -8,7 +8,7 @@ import {
   updateRefreshToken,
 } from "../DAO/user.dao.js";
 import { hash, verify } from "../utils/auth/Hash.js";
-import generateAuthToken from "../utils/auth/generateTokens.js";
+import { generateAuthToken } from "../utils/auth/generateTokens.js";
 import type { Types } from "mongoose";
 import { COOKIE_OPTIONS, verifyRefreshToken } from "../utils/auth/jwt.js";
 import sendSuccess from "../utils/api/ApiResponse.js";

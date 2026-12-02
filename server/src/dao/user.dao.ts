@@ -7,12 +7,20 @@ interface createUserData {
   name: string;
   email: string;
   password?: string;
+  authProvider?: "local" | "google";
+  googleId?: string;
 }
 
 /** Creates a user document from registration data. */
 async function createUser(userData: createUserData): Promise<IUser> {
   // Use Mongoose to validate the input and persist the new document.
   return await userModel.create(userData);
+}
+
+/** Finds a user by their Google ID. */
+async function findUserByGoogleId(googleId: string): Promise<IUser | null> {
+  const query = userModel.findOne({ googleId });
+  return await query.exec();
 }
 
 /** Finds a user by email, optionally selecting additional fields. */
@@ -68,4 +76,4 @@ async function getUserById({
   return await query.exec();
 }
 
-export { createUser, findUserByEmail, updateRefreshToken, getUserById };
+export { createUser, findUserByEmail, findUserByGoogleId, updateRefreshToken, getUserById };
