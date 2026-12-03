@@ -26,11 +26,16 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
+    // Ignore one-level root/body attribute injections from browser extensions (e.g. cz-shortcut-listen).
     <html
       lang="en"
+      suppressHydrationWarning
       className={`${alata.variable} ${instrumentSans.variable} ${splineSansMono.variable} dark h-full antialiased`}
     >
-      <body className="min-h-dvh flex flex-col bg-light-surface dark:bg-dark-surface-dim text-light-on-surface dark:text-dark-on-surface font-body selection:bg-dark-primary/30 selection:text-dark-on-surface">
+      <body
+        suppressHydrationWarning
+        className="min-h-dvh flex flex-col bg-light-surface dark:bg-dark-surface-dim text-light-on-surface dark:text-dark-on-surface font-body selection:bg-dark-primary/30 selection:text-dark-on-surface"
+      >
         <div aria-hidden="true" className="downbot-grain-overlay" />
         <AuthProvider>{children}</AuthProvider>
       </body>
