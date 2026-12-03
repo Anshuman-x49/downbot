@@ -7,7 +7,6 @@ import {
   generateRefreshToken,
 } from "./jwt.js";
 import type { Types } from "mongoose";
-import AppError from "../api/AppError.js";
 import { hash } from "./Hash.js";
 import { updateRefreshToken } from "../../DAO/user.dao.js";
 import sendSuccess from "../api/ApiResponse.js";
@@ -45,11 +44,6 @@ async function generateAuthToken(
   statusCode: number,
   message: string,
 ) {
-  if (!user) {
-    // Do not issue credentials when there is no persisted user to associate them with.
-    throw new AppError(500, "Cannot issue auth tokens without a user");
-  }
-
   // Create the access token; the refresh token is sent separately in a cookie.
   const accessToken = await generateAccessToken({ userId: user._id });
   await setRefreshToken({ userId: user._id, res });

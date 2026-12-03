@@ -9,13 +9,12 @@ import {
 } from "../DAO/user.dao.js";
 import { hash, verify } from "../utils/auth/Hash.js";
 import { generateAuthToken } from "../utils/auth/generateTokens.js";
-import type { Types } from "mongoose";
 import { COOKIE_OPTIONS, verifyRefreshToken } from "../utils/auth/jwt.js";
 import sendSuccess from "../utils/api/ApiResponse.js";
 
 /** Resolves a refresh token to its user and rejects missing or mismatched sessions. */
 async function getRefreshTokenUser(refreshToken: string, res: Response) {
-  let userId: Types.ObjectId | string;
+  let userId: string;
   try {
     /** Verify the token signature and expiry before trusting its user ID. */
     ({ userId } = await verifyRefreshToken({ token: refreshToken }));

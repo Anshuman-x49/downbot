@@ -1,9 +1,12 @@
 import { configureStore, type UnknownAction } from "@reduxjs/toolkit";
 import authReducer from "@/features/auth/slice/authSlice";
 import type { AuthState } from "@/features/auth/types/auth.types";
+import conversationReducer from "@/features/conversation/slice/conversationSlice";
+import type { ConversationState } from "@/features/conversation/types/conversation.types";
 
 export interface RootState {
   auth: AuthState;
+  conversation: ConversationState;
 }
 
 /**
@@ -15,10 +18,20 @@ function rootReducer(
   action: UnknownAction,
 ): RootState {
   const nextAuth = authReducer(state?.auth, action);
-  if (state && nextAuth === state.auth) {
+  const nextConversation = conversationReducer(state?.conversation, action);
+
+  if (
+    state &&
+    nextAuth === state.auth &&
+    nextConversation === state.conversation
+  ) {
     return state;
   }
-  return { auth: nextAuth };
+
+  return {
+    auth: nextAuth,
+    conversation: nextConversation,
+  };
 }
 
 export function makeStore() {

@@ -44,14 +44,18 @@ async function verifyAccessToken({
   token,
 }: {
   token: string;
-}): Promise<{ userId: Types.ObjectId | string }> {
+}): Promise<{ userId: string }> {
   const secret = env.accessTokenSecret;
   if (secret === undefined) {
     throw new Error("Access token secret is not configured");
   }
   // Verify the signature and expiry before reading token claims.
   const decoded = jwt.verify(token, secret);
-  if (typeof decoded === "object" && decoded !== null && "userId" in decoded) {
+  if (
+    typeof decoded === "object" &&
+    decoded !== null &&
+    typeof decoded.userId === "string"
+  ) {
     return { userId: decoded.userId };
   } else {
     throw new Error("Invalid access token");
@@ -63,14 +67,18 @@ async function verifyRefreshToken({
   token,
 }: {
   token: string;
-}): Promise<{ userId: Types.ObjectId | string }> {
+}): Promise<{ userId: string }> {
   const secret = env.refreshTokenSecret;
   if (secret === undefined) {
     throw new Error("Refresh token secret is not configured");
   }
   // Verify the signature and expiry before reading token claims.
   const decoded = jwt.verify(token, secret);
-  if (typeof decoded === "object" && decoded !== null && "userId" in decoded) {
+  if (
+    typeof decoded === "object" &&
+    decoded !== null &&
+    typeof decoded.userId === "string"
+  ) {
     return { userId: decoded.userId };
   } else {
     throw new Error("Invalid refresh token");

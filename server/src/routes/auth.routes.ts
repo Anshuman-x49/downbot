@@ -20,6 +20,11 @@ import type { IUser } from "../models/user.model.js";
 
 const router = Router();
 
+/**
+ * Starts Google OAuth and requests the user's profile and email.
+ * @route GET /api/auth/google
+ * @access public
+ */
 router.get(
   "/google",
   passport.authenticate("google", {
@@ -29,6 +34,11 @@ router.get(
   }),
 );
 
+/**
+ * Completes Google OAuth, sets the refresh-token cookie, and redirects the client.
+ * @route GET /api/auth/google/callback
+ * @access public
+ */
 router.get(
   "/google/callback",
   passport.authenticate("google", {
@@ -37,6 +47,7 @@ router.get(
   }),
   async (req, res) => {
     try {
+      // Resolve the authenticated user ID from the Passport user object.
       const authenticatedUser = req.user as
         | (Pick<IUser, "_id"> & { userId?: IUser["_id"] })
         | undefined;
@@ -47,13 +58,14 @@ router.get(
         throw new Error("Google authentication did not provide a user ID");
       }
 
-      // Establish the refresh session; the client rebuilds its session from this cookie
+      // Establish the refresh session; the client rebuilds its session from this cookie.
       await setRefreshToken({
         userId: resolvedUserId,
         res,
       });
       res.redirect(`${env.clientUrl}/conversation`);
     } catch (error) {
+      // Send the user back to sign-in if session setup or the redirect fails.
       console.error(error);
       res.redirect(`${env.clientUrl}/signin?error=google`);
     }

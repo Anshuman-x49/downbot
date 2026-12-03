@@ -1,3 +1,4 @@
+/** @file Configures Google OAuth authentication with Passport. */
 import passport from "passport";
 import { Strategy as GoogleStrategy } from "passport-google-oauth20";
 import env from "./env.js";
@@ -16,11 +17,13 @@ passport.use(
     },
     async (_accessToken, _refreshToken, profile, done) => {
       try {
+        // Normalize the provider email before using it as an account identifier.
         const rawEmail = profile.emails?.[0]?.value?.trim().toLowerCase();
         if (!rawEmail) {
           return done(new Error("Google account did not provide an email address"));
         }
 
+        // Reuse accounts matched by Google ID or email before creating a new one.
         let user =
           (await findUserByGoogleId(profile.id)) ??
           (await findUserByEmail({ email: rawEmail }));
@@ -38,6 +41,7 @@ passport.use(
               ? emailPrefix
               : "Google User";
 
+        // Create a Google-linked account when no existing account matches.
         user = await createUser({
           googleId: profile.id,
           email: rawEmail,
