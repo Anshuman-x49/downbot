@@ -2,23 +2,36 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import { Provider } from "react-redux";
-import { configureAxiosAuthBridge } from "@/lib/axios";
+import {
+  configureAxiosAuthBridge,
+  runSessionCleanupCallbacks,
+} from "@/lib/axios";
 import { makeStore, type AppStore } from "@/store";
 import { useAppDispatch } from "@/store/hooks";
 import { restoreSessionThunk } from "../actions/auth.actions";
-import { sessionCleared, sessionReceived } from "../slice/authSlice";
+import {
+  sessionCleared,
+  sessionFailed,
+  sessionReceived,
+} from "../slice/authSlice";
 
 function createBoundAuthStore(): AppStore {
   const store = makeStore();
-  configureAxiosAuthBridge({
-    getAccessToken: () => store.getState().auth.accessToken,
-    onSessionRefreshed: (payload) => {
-      store.dispatch(sessionReceived(payload));
-    },
-    onUnauthorized: (reason) => {
-      store.dispatch(sessionCleared(reason));
-    },
-  });
+  if (typeof window !== "undefined") {
+    configureAxiosAuthBridge({
+      getAccessToken: () => store.getState().auth.accessToken,
+      onSessionRefreshed: (payload) => {
+        store.dispatch(sessionReceived(payload));
+      },
+      onUnauthorized: (reason) => {
+        runSessionCleanupCallbacks();
+        store.dispatch(sessionCleared(reason));
+      },
+      onSessionError: (reason) => {
+        store.dispatch(sessionFailed(reason));
+      },
+    });
+  }
   return store;
 }
 

@@ -18,6 +18,7 @@ export interface AxiosAuthBridge {
   getAccessToken: () => string | null;
   onSessionRefreshed: (payload: AuthPayload) => void;
   onUnauthorized: (reason?: string | null) => void;
+  onSessionError?: (reason: string) => void;
 }
 
 export type RefreshSessionOutcome =
@@ -25,6 +26,31 @@ export type RefreshSessionOutcome =
   | { ok: false; unauthenticated: boolean; message: string };
 
 let authBridge: AxiosAuthBridge | null = null;
+const sessionCleanupCallbacks = new Set<() => void>();
+
+/**
+ * Registers an in-flight side effect (such as an active SSE stream) to be
+ * aborted when the active session ends or expires.
+ */
+export function registerSessionCleanup(cleanup: () => void): () => void {
+  sessionCleanupCallbacks.add(cleanup);
+  return () => {
+    sessionCleanupCallbacks.delete(cleanup);
+  };
+}
+
+/**
+ * Aborts registered session side effects cleanly during sign-out or expiry.
+ */
+export function runSessionCleanupCallbacks(): void {
+  for (const cleanup of Array.from(sessionCleanupCallbacks)) {
+    try {
+      cleanup();
+    } catch {
+      // Ignore individual cleanup errors during teardown.
+    }
+  }
+}
 
 /**
  * Connects Axios interceptors to the active Redux store without introducing
@@ -145,9 +171,12 @@ apiClient.interceptors.response.use(
     const outcome = await refreshSessionOnce();
 
     if (!outcome.ok) {
-      authBridge?.onUnauthorized(
-        outcome.unauthenticated ? null : outcome.message,
-      );
+      if (outcome.unauthenticated) {
+        runSessionCleanupCallbacks();
+        authBridge?.onUnauthorized(null);
+      } else {
+        authBridge?.onSessionError?.(outcome.message);
+      }
       return Promise.reject(error);
     }
 

@@ -1,7 +1,12 @@
 import { createAsyncThunk } from "@reduxjs/toolkit";
 import { sessionCleared, sessionReceived } from "@/features/auth/slice/authSlice";
 import type { ApiSuccessResponse, ParsedApiError } from "@/features/auth/types/auth.types";
-import { apiClient, parseApiError, refreshSessionOnce } from "@/lib/axios";
+import {
+  apiClient,
+  parseApiError,
+  refreshSessionOnce,
+  registerSessionCleanup,
+} from "@/lib/axios";
 import type { RootState } from "@/store";
 import {
   aiMessageCompleted,
@@ -125,11 +130,31 @@ export const sendConversationMessageThunk = createConversationThunk<
 
     dispatch(userMessageSent({ conversationId: targetKey, content: trimmed }));
 
+    const streamController = new AbortController();
+    const onThunkAbort = () => streamController.abort();
+    if (signal.aborted) {
+      streamController.abort();
+    } else {
+      signal.addEventListener("abort", onThunkAbort, { once: true });
+    }
+    const unregisterCleanup = registerSessionCleanup(() => {
+      streamController.abort();
+    });
+
+    const isStreamStillActive = () => {
+      const state = getState();
+      return (
+        !streamController.signal.aborted &&
+        state.auth.status === "authenticated" &&
+        state.conversation.aiLatestMessage !== null
+      );
+    };
+
     try {
       let response = await openConversationStream(
         requestPayload,
         getState().auth.accessToken,
-        signal,
+        streamController.signal,
       );
 
       if (response.status === 401) {
@@ -139,12 +164,12 @@ export const sendConversationMessageThunk = createConversationThunk<
           response = await openConversationStream(
             requestPayload,
             outcome.payload.accessToken,
-            signal,
+            streamController.signal,
           );
         } else {
           if (outcome.unauthenticated) {
             dispatch(sessionCleared());
-          } else {
+          } else if (isStreamStillActive()) {
             dispatch(aiMessageFailed(outcome.message));
           }
           return rejectWithValue({
@@ -156,44 +181,62 @@ export const sendConversationMessageThunk = createConversationThunk<
 
       if (!response.ok) {
         const message = await parseStreamHttpError(response);
-        dispatch(aiMessageFailed(message));
+        if (isStreamStillActive()) {
+          dispatch(aiMessageFailed(message));
+        }
         return rejectWithValue({ message, fieldErrors: {} });
       }
 
       if (!response.body) {
         const message = "Streaming response body is unavailable.";
-        dispatch(aiMessageFailed(message));
+        if (isStreamStillActive()) {
+          dispatch(aiMessageFailed(message));
+        }
         return rejectWithValue({ message, fieldErrors: {} });
       }
 
       let startedConversationId = currentConversation;
       let streamError: string | null = null;
-
-      await consumeSseEventStream(response.body.getReader(), (event) => {
-        if (signal.aborted || getState().auth.status !== "authenticated") {
-          return;
-        }
-
-        if (event.type === "meta") {
-          if (!startedConversationId) {
-            startedConversationId = event.conversationId;
-            dispatch(
-              conversationStarted({
-                id: event.conversationId,
-                title: event.title,
-              }),
-            );
-          }
-        } else if (event.type === "chunk") {
-          if (event.text) {
-            dispatch(aiTokenReceived(event.text));
-          }
-        } else if (event.type === "error") {
-          streamError = event.error;
-        }
+      const reader = response.body.getReader();
+      const onAbortCancelReader = () => {
+        void reader.cancel().catch(() => {});
+      };
+      streamController.signal.addEventListener("abort", onAbortCancelReader, {
+        once: true,
       });
 
-      if (signal.aborted || getState().auth.status !== "authenticated") {
+      try {
+        await consumeSseEventStream(reader, (event) => {
+          if (!isStreamStillActive()) {
+            return;
+          }
+
+          if (event.type === "meta") {
+            if (!startedConversationId) {
+              startedConversationId = event.conversationId;
+              dispatch(
+                conversationStarted({
+                  id: event.conversationId,
+                  title: event.title,
+                }),
+              );
+            }
+          } else if (event.type === "chunk") {
+            if (event.text) {
+              dispatch(aiTokenReceived(event.text));
+            }
+          } else if (event.type === "error") {
+            streamError = event.error;
+          }
+        });
+      } finally {
+        streamController.signal.removeEventListener(
+          "abort",
+          onAbortCancelReader,
+        );
+      }
+
+      if (!isStreamStillActive()) {
         return;
       }
 
@@ -204,12 +247,15 @@ export const sendConversationMessageThunk = createConversationThunk<
 
       dispatch(aiMessageCompleted());
     } catch (error) {
-      if (signal.aborted || getState().auth.status !== "authenticated") {
+      if (!isStreamStillActive()) {
         return;
       }
       const message = parseApiError(error).message;
       dispatch(aiMessageFailed(message));
       return rejectWithValue({ message, fieldErrors: {} });
+    } finally {
+      unregisterCleanup();
+      signal.removeEventListener("abort", onThunkAbort);
     }
   },
 );

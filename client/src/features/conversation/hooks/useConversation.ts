@@ -32,12 +32,15 @@ export function useConversation() {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
   const bootFetchedRef = useRef(false);
+  const signingOutRef = useRef(false);
   const messageRequestIdRef = useRef(0);
 
   useEffect(() => {
     if (status === "anonymous") {
       bootFetchedRef.current = false;
-      router.replace("/signin?next=/conversation");
+      if (!signingOutRef.current) {
+        router.replace("/signin?next=/conversation");
+      }
     }
   }, [status, router]);
 
@@ -56,12 +59,15 @@ export function useConversation() {
   useEffect(() => {
     if (status !== "authenticated" || bootFetchedRef.current) return;
     bootFetchedRef.current = true;
+    signingOutRef.current = false;
 
-    void fetchProfile().catch(() => {
-      // Auth session already contains user summary; profile refresh is best-effort.
-    });
+    if (!store.getState().auth.user) {
+      void fetchProfile().catch(() => {
+        // Session endpoint normally embeds user summary; profile fetch is only a fallback.
+      });
+    }
     void loadConversations();
-  }, [status, fetchProfile, loadConversations]);
+  }, [status, store, fetchProfile, loadConversations]);
 
   const loadMessagesForConversation = useCallback(
     async (conversationId: string) => {
@@ -119,10 +125,14 @@ export function useConversation() {
   }, [store, loadMessagesForConversation]);
 
   const handleSignOut = useCallback(async () => {
+    signingOutRef.current = true;
     setIsSigningOut(true);
     try {
       await signOut();
       router.replace("/signin");
+    } catch (error) {
+      signingOutRef.current = false;
+      throw error;
     } finally {
       setIsSigningOut(false);
     }

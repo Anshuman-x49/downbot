@@ -1,5 +1,10 @@
 import { createAsyncThunk } from "@reduxjs/toolkit";
-import { apiClient, parseApiError, refreshSessionOnce } from "@/lib/axios";
+import {
+  apiClient,
+  parseApiError,
+  refreshSessionOnce,
+  runSessionCleanupCallbacks,
+} from "@/lib/axios";
 import {
   profileReceived,
   sessionChecking,
@@ -25,13 +30,28 @@ const createAuthThunk = createAsyncThunk.withTypes<{
 
 export const restoreSessionThunk = createAuthThunk<AuthUser | null, void>(
   "auth/restoreSession",
-  async (_arg, { dispatch }) => {
-    dispatch(sessionChecking());
+  async (_arg, { dispatch, getState }) => {
+    const initialToken = getState().auth.accessToken;
+    const initialStatus = getState().auth.status;
+
+    if (initialStatus !== "authenticated") {
+      dispatch(sessionChecking());
+    }
+
     const outcome = await refreshSessionOnce();
 
     if (outcome.ok) {
       dispatch(sessionReceived(outcome.payload));
       return outcome.payload.user;
+    }
+
+    // Never let a stale boot refresh failure wipe a session created concurrently.
+    const currentAuth = getState().auth;
+    if (
+      currentAuth.accessToken !== initialToken ||
+      (initialToken === null && currentAuth.status === "authenticated")
+    ) {
+      return currentAuth.user;
     }
 
     if (outcome.unauthenticated) {
@@ -97,6 +117,7 @@ export const fetchProfileThunk = createAuthThunk<AuthUser, void>(
 export const signOutThunk = createAuthThunk<void, void>(
   "auth/signOut",
   async (_arg, { dispatch }) => {
+    runSessionCleanupCallbacks();
     try {
       await apiClient.post<ApiMessageResponse>("/auth/logout");
     } finally {

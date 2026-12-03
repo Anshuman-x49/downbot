@@ -64,7 +64,6 @@ export interface ParsedApiError {
 
 export interface UseAuthResult {
   user: AuthUser | null;
-  accessToken: string | null;
   status: AuthStatus;
   sessionError: string | null;
   signIn: (input: SignInInput) => Promise<AuthUser>;

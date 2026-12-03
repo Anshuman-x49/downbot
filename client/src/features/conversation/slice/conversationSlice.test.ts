@@ -1,6 +1,11 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { sessionCleared } from "../../auth/slice/authSlice";
+import type { AxiosAdapter } from "axios";
+import { apiClient } from "../../../lib/axios";
+import { makeStore } from "../../../store";
+import { signOutThunk } from "../../auth/actions/auth.actions";
+import { sessionCleared, sessionReceived } from "../../auth/slice/authSlice";
+import { sendConversationMessageThunk } from "../actions/conversation.actions";
 import reducer, {
   aiMessageCompleted,
   aiMessageFailed,
@@ -121,19 +126,16 @@ describe("conversationSlice reducers and selectors", () => {
         ],
       }),
     );
-    // messagesLoaded does not overwrite already populated messages["c-2"]
     assert.equal(state.messages["c-2"]?.length, 1);
 
     state = reducer(state, aiMessageFailed("Upstream timeout"));
     assert.equal(state.aiLatestMessage?.status, "error");
     assert.equal(state.aiLatestMessage?.error, "Upstream timeout");
 
-    // Switching threads clears prior error indicator
     state = reducer(state, newConversationOpened());
     assert.equal(state.currentConversation, null);
     assert.equal(state.aiLatestMessage, null);
 
-    // Clearing auth session wipes all conversations and messages
     state = reducer(state, sessionCleared());
     assert.deepEqual(state, {
       conversation: [],
@@ -141,5 +143,85 @@ describe("conversationSlice reducers and selectors", () => {
       messages: {},
       aiLatestMessage: null,
     });
+  });
+
+  it("aborts in-flight SSE streams and resets conversation state on signOutThunk", async () => {
+    const store = makeStore();
+    const originalFetch = globalThis.fetch;
+    const originalAdapter = apiClient.defaults.adapter;
+
+    store.dispatch(
+      sessionReceived({
+        user: { id: "u1", name: "Elena", email: "elena@downbot.ai" },
+        accessToken: "jwt-1",
+      }),
+    );
+
+    let capturedSignal: AbortSignal | undefined;
+    const encoder = new TextEncoder();
+
+    globalThis.fetch = (async (_input: RequestInfo | URL, init?: RequestInit) => {
+      capturedSignal = init?.signal ?? undefined;
+      const body = new ReadableStream<Uint8Array>({
+        start(controller) {
+          controller.enqueue(
+            encoder.encode(
+              'data: {"conversationId":"c-live","title":"Live Chat"}\n\n',
+            ),
+          );
+          controller.enqueue(encoder.encode('data: {"chunk":"Partial "}\n\n'));
+          capturedSignal?.addEventListener(
+            "abort",
+            () => {
+              try {
+                controller.error(new DOMException("Aborted", "AbortError"));
+              } catch {
+                // already closed/errored
+              }
+            },
+            { once: true },
+          );
+        },
+      });
+      return new Response(body, {
+        status: 200,
+        headers: { "Content-Type": "text/event-stream" },
+      });
+    }) as typeof fetch;
+
+    const logoutAdapter: AxiosAdapter = async (config) => ({
+      status: 200,
+      statusText: "OK",
+      headers: {},
+      config,
+      data: { success: true, message: "Logged out" },
+    });
+    apiClient.defaults.adapter = logoutAdapter;
+
+    try {
+      const streamPromise = store.dispatch(
+        sendConversationMessageThunk({ content: "Hello" }),
+      );
+      await new Promise((resolve) => setTimeout(resolve, 20));
+      assert.equal(
+        store.getState().conversation.aiLatestMessage?.content,
+        "Partial ",
+      );
+
+      await store.dispatch(signOutThunk()).unwrap();
+      await streamPromise;
+
+      assert.equal(capturedSignal?.aborted, true);
+      assert.equal(store.getState().auth.status, "anonymous");
+      assert.deepEqual(store.getState().conversation, {
+        conversation: [],
+        currentConversation: null,
+        messages: {},
+        aiLatestMessage: null,
+      });
+    } finally {
+      globalThis.fetch = originalFetch;
+      apiClient.defaults.adapter = originalAdapter;
+    }
   });
 });

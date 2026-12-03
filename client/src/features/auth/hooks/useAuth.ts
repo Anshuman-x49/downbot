@@ -9,12 +9,18 @@ import {
   signOutThunk,
   signUpThunk,
 } from "../actions/auth.actions";
-import { selectAuth } from "../slice/authSlice";
+import {
+  selectAuthStatus,
+  selectAuthUser,
+  selectSessionError,
+} from "../slice/authSlice";
 import type { SignInInput, SignUpInput, UseAuthResult } from "../types/auth.types";
 
 export function useAuth(): UseAuthResult {
   const dispatch = useAppDispatch();
-  const { user, accessToken, status, sessionError } = useAppSelector(selectAuth);
+  const user = useAppSelector(selectAuthUser);
+  const status = useAppSelector(selectAuthStatus);
+  const sessionError = useAppSelector(selectSessionError);
 
   const signIn = useCallback(
     (input: SignInInput) => dispatch(signInThunk(input)).unwrap(),
@@ -44,7 +50,6 @@ export function useAuth(): UseAuthResult {
   return useMemo(
     () => ({
       user,
-      accessToken,
       status,
       sessionError,
       signIn,
@@ -55,7 +60,6 @@ export function useAuth(): UseAuthResult {
     }),
     [
       user,
-      accessToken,
       status,
       sessionError,
       signIn,
