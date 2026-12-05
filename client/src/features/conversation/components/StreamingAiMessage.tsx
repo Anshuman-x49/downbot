@@ -24,16 +24,16 @@ function StreamingAiMessageComponent() {
   }
 
   return (
-    <div ref={anchorRef} className="flex flex-col items-start gap-1.5">
+    <div ref={anchorRef} className="flex flex-col items-start gap-2">
       <div className="flex items-center gap-1.5 px-1 text-light-on-surface-variant dark:text-dark-on-surface-variant">
         <Bot strokeWidth={1.25} className="w-3.5 h-3.5 text-light-primary dark:text-dark-primary" />
-        <span className="font-mono text-[11px] uppercase tracking-[0.12em]">
+        <span className="font-label text-label-sm">
           DownBot
         </span>
       </div>
 
       {aiMessage.status === "pending" && !aiMessage.content && (
-        <div className="inline-flex items-center gap-2 rounded-2xl px-4 py-3 bg-light-surface-container-low dark:bg-dark-surface-container-low ring-1 ring-black/6 dark:ring-white/8 text-light-on-surface-variant dark:text-dark-on-surface-variant">
+        <div className="inline-flex items-center gap-2 px-1 py-1 text-light-on-surface-variant dark:text-dark-on-surface-variant">
           <LoaderCircle
             strokeWidth={1.25}
             className="w-4 h-4 animate-spin text-light-primary dark:text-dark-primary"
@@ -43,7 +43,7 @@ function StreamingAiMessageComponent() {
       )}
 
       {aiMessage.content.length > 0 && (
-        <div className="max-w-[88%] sm:max-w-[78%] rounded-2xl px-4 py-3 bg-light-surface-container-low dark:bg-dark-surface-container-low ring-1 ring-black/6 dark:ring-white/8 font-body text-body-md text-light-on-surface dark:text-dark-on-surface whitespace-pre-wrap text-pretty">
+        <div className="max-w-full px-1 py-1 font-body text-body-lg leading-relaxed text-light-on-surface dark:text-dark-on-surface whitespace-pre-wrap text-pretty">
           {aiMessage.content}
           {aiMessage.status === "streaming" && (
             <span

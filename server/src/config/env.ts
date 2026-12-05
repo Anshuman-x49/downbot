@@ -16,6 +16,7 @@ const mongoUri = requireEnv("MONGO_URI");
 const accessTokenSecret = requireEnv("ACCESS_TOKEN_SECRET");
 const refreshTokenSecret = requireEnv("REFRESH_TOKEN_SECRET");
 const groqApiKey = requireEnv("GROQ_API_KEY");
+const tavilyApiKey = requireEnv("TAVILY_API_KEY")
 const googleClientId = requireEnv("GOOGLE_CLIENT_ID");
 const googleClientSecret = requireEnv("GOOGLE_CLIENT_SECRET");
 const googleCallbackUrl = requireEnv("GOOGLE_CALLBACK_URL");
@@ -48,6 +49,10 @@ if(!groqApiKey.startsWith("gsk_")){
   console.warn("GROQ_API_KEY does not start with the expected gsk_ prefix");
 }
 
+if(!tavilyApiKey.startsWith("tvly-")){
+  console.warn("TAVILY_API_KEY does not start with the expected tvly_ prefix");
+}
+
 const env = Object.freeze({
   nodeEnv,
   port,
@@ -55,6 +60,7 @@ const env = Object.freeze({
   accessTokenSecret,
   refreshTokenSecret,
   groqApiKey,
+  tavilyApiKey,
   googleClientId,
   googleClientSecret,
   googleCallbackUrl,

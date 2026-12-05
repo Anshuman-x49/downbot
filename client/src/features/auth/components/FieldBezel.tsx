@@ -9,10 +9,6 @@ interface FieldBezelProps {
   children: (describedBy: string | undefined) => ReactNode;
 }
 
-/**
- * Shared Double-Bezel field wrapper ensuring uniform spacing, ring focus
- * choreography, helper hints, and accessible inline validation messages.
- */
 export function FieldBezel({
   id,
   label,
@@ -27,11 +23,11 @@ export function FieldBezel({
     [hintId, errorId].filter(Boolean).join(" ") || undefined;
 
   return (
-    <div className="flex flex-col gap-gutter-sm w-full">
-      <div className="flex items-center justify-between gap-gutter-sm">
+    <div className="flex w-full flex-col gap-1.5">
+      <div className="flex items-center justify-between gap-2">
         <label
           htmlFor={id}
-          className="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface"
+          className="font-label text-label-sm text-light-on-surface dark:text-dark-on-surface"
         >
           {label}
         </label>
@@ -39,10 +35,10 @@ export function FieldBezel({
       </div>
 
       <div
-        className={`rounded-2xl p-[3px] bg-black/[0.03] dark:bg-white/[0.02] ring-1 transition-[box-shadow,ring-color] duration-[320ms] ease-[cubic-bezier(0.32,0.72,0,1)] ${
+        className={`rounded-xl border transition-colors focus-within:ring-2 focus-within:ring-light-primary/20 dark:focus-within:ring-dark-primary/25 ${
           error
-            ? "ring-light-error/60 dark:ring-dark-error/60 focus-within:ring-light-error dark:focus-within:ring-dark-error"
-            : "ring-black/[0.07] dark:ring-white/[0.08] focus-within:ring-light-primary/70 dark:focus-within:ring-dark-primary/70"
+            ? "border-light-error dark:border-dark-error"
+            : "border-black/10 dark:border-white/10 focus-within:border-light-primary dark:focus-within:border-dark-primary"
         }`}
       >
         {children(describedBy)}
