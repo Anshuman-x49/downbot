@@ -24,9 +24,9 @@ const ConversationSidebarItem = memo(function ConversationSidebarItem({
     <button
       type="button"
       onClick={() => onSelect(id)}
-      className={`w-full flex items-center gap-2.5 rounded-xl px-3 py-2 text-left transition-colors duration-150 ${
+      className={`w-full flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-left transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary ${
         isCurrent
-          ? "bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface ring-1 ring-light-primary/35 dark:ring-dark-primary/35"
+          ? "bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface"
           : "text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-black/5 dark:hover:bg-white/5 hover:text-light-on-surface dark:hover:text-dark-on-surface"
       }`}
     >
@@ -71,20 +71,19 @@ function ConversationSidebarComponent({
         <div
           aria-hidden="true"
           onClick={onClose}
-          className="fixed inset-0 z-30 bg-black/50 md:hidden"
+          className="fixed inset-0 z-30 bg-black/30 backdrop-blur-[2px] lg:hidden"
         />
       )}
 
       <aside
         aria-label="Conversation sidebar"
-        className={`fixed inset-y-0 left-0 z-40 w-72 shrink-0 flex flex-col bg-light-surface-container-low dark:bg-dark-surface-container-low border-r border-black/8 dark:border-white/8 transition-transform duration-200 ease-out md:static md:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-40 w-72 shrink-0 flex flex-col bg-light-surface-container-low dark:bg-dark-surface-container-low border-r border-black/8 dark:border-white/8 transition-transform duration-200 ease-out lg:static lg:translate-x-0 ${
           isOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
-        {/* Brand + Mobile Close */}
         <div className="h-14 px-4 flex items-center justify-between border-b border-black/8 dark:border-white/8">
           <div className="flex items-center gap-2.5">
-            <span className="w-7 h-7 rounded-lg flex items-center justify-center bg-linear-to-br from-light-primary-container to-dark-primary dark:from-dark-primary-container dark:to-dark-primary text-dark-on-primary">
+            <span className="w-8 h-8 rounded-xl flex items-center justify-center bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary">
               <DownBotLogoMark className="w-4 h-4" />
             </span>
             <span className="font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface">
@@ -96,26 +95,27 @@ function ConversationSidebarComponent({
             type="button"
             onClick={onClose}
             aria-label="Close sidebar"
-            className="md:hidden inline-flex items-center justify-center w-8 h-8 rounded-lg text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-black/5 dark:hover:bg-white/6"
+            className="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded-xl text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-black/5 dark:hover:bg-white/6 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary"
           >
             <X strokeWidth={1.25} className="w-4 h-4" />
           </button>
         </div>
 
-        {/* New Chat Button */}
         <div className="p-3">
           <button
             type="button"
             onClick={onNewConversation}
-            className="w-full inline-flex items-center justify-center gap-2 rounded-xl px-3 py-2.5 bg-light-surface-container dark:bg-dark-surface-container ring-1 ring-black/8 dark:ring-white/8 font-label text-label-lg text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high active:scale-[0.99] transition-colors duration-150"
+            className="w-full inline-flex items-center justify-center gap-2 rounded-xl px-3 py-2.5 bg-light-surface-container-lowest dark:bg-dark-surface-container ring-1 ring-black/8 dark:ring-white/8 font-label text-label-lg text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high active:scale-[0.99] transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary"
           >
             <Plus strokeWidth={1.25} className="w-4 h-4 text-light-primary dark:text-dark-primary" />
             <span>New chat</span>
           </button>
         </div>
 
-        {/* Conversation List */}
         <div className="flex-1 overflow-y-auto px-3 pb-3 flex flex-col gap-1">
+          <p className="px-3 pt-1 pb-2 font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+            Recent
+          </p>
           {isLoading && conversations.length === 0 && (
             <div className="flex items-center gap-2 px-3 py-2 text-light-on-surface-variant dark:text-dark-on-surface-variant font-body text-label-sm">
               <LoaderCircle strokeWidth={1.25} className="w-4 h-4 animate-spin" />
@@ -155,7 +155,6 @@ function ConversationSidebarComponent({
           ))}
         </div>
 
-        {/* Account Footer */}
         <div className="p-3 border-t border-black/8 dark:border-white/8 flex items-center justify-between gap-2">
           <div className="min-w-0">
             <p className="font-label text-label-sm text-light-on-surface dark:text-dark-on-surface truncate">
@@ -171,7 +170,7 @@ function ConversationSidebarComponent({
             onClick={onSignOut}
             aria-label="Sign out"
             title="Sign out"
-            className="inline-flex items-center justify-center w-9 h-9 shrink-0 rounded-xl text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface hover:bg-black/5 dark:hover:bg-white/6 disabled:opacity-50 transition-colors"
+            className="inline-flex items-center justify-center w-10 h-10 shrink-0 rounded-xl text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface hover:bg-black/5 dark:hover:bg-white/6 disabled:opacity-50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary"
           >
             {isSigningOut ? (
               <LoaderCircle strokeWidth={1.25} className="w-4 h-4 animate-spin" />

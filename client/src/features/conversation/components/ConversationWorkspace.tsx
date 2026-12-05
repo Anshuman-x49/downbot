@@ -46,7 +46,7 @@ export function ConversationWorkspace() {
               type="button"
               disabled={isRetryingSession}
               onClick={handleRetrySession}
-              className="inline-flex items-center gap-2 rounded-full px-5 py-2 bg-linear-to-r from-light-primary-container to-dark-primary dark:from-dark-primary-container dark:to-dark-primary text-dark-on-primary font-label text-label-sm disabled:opacity-60"
+              className="inline-flex items-center gap-2 rounded-full px-5 py-2 bg-light-primary text-light-on-primary font-label text-label-sm disabled:opacity-60"
             >
               <span>{isRetryingSession ? "Retrying..." : "Retry"}</span>
               {isRetryingSession ? (
@@ -57,7 +57,7 @@ export function ConversationWorkspace() {
             </button>
             <Link
               href="/signin"
-              className="font-label text-label-lg underline decoration-dark-primary underline-offset-4 text-light-on-surface dark:text-dark-on-surface"
+              className="font-label text-label-lg underline decoration-light-primary underline-offset-4 text-light-on-surface dark:text-dark-on-surface"
             >
               Sign in
             </Link>

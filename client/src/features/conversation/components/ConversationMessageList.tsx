@@ -31,15 +31,15 @@ const MessageRow = memo(function MessageRow({
             className="w-3.5 h-3.5 text-light-primary dark:text-dark-primary"
           />
         )}
-        <span className="font-mono text-[11px] uppercase tracking-[0.12em]">
+        <span className="font-label text-label-sm">
           {isUser ? userName : "DownBot"}
         </span>
       </div>
       <div
-        className={`max-w-[88%] sm:max-w-[78%] rounded-2xl px-4 py-3 font-body text-body-md whitespace-pre-wrap text-pretty ${
+        className={`max-w-[88%] sm:max-w-[78%] font-body text-body-md whitespace-pre-wrap text-pretty ${
           isUser
-            ? "bg-user-bubble dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface"
-            : "bg-light-surface-container-low dark:bg-dark-surface-container-low ring-1 ring-black/6 dark:ring-white/8 text-light-on-surface dark:text-dark-on-surface"
+            ? "rounded-2xl bg-user-bubble dark:bg-dark-surface-container-high px-4 py-3 text-light-on-surface dark:text-dark-on-surface"
+            : "px-1 py-1 text-light-on-surface dark:text-dark-on-surface"
         }`}
       >
         {message.content}
@@ -105,12 +105,15 @@ const CommittedMessagesFeed = memo(function CommittedMessagesFeed({
 
   if (!messages || messages.length === 0) {
     return (
-      <div className="my-auto flex flex-col items-center justify-center gap-3 py-12 text-center">
-        <span className="w-10 h-10 rounded-xl flex items-center justify-center bg-light-surface-container-low dark:bg-dark-surface-container-low ring-1 ring-black/8 dark:ring-white/8 text-light-primary dark:text-dark-primary">
+      <div className="my-auto flex flex-col items-center justify-center gap-3 px-4 py-12 text-center">
+        <span className="w-11 h-11 rounded-2xl flex items-center justify-center bg-light-surface-container dark:bg-dark-surface-container ring-1 ring-black/8 dark:ring-white/8 text-light-primary dark:text-dark-primary">
           <DownBotLogoMark className="w-5 h-5" />
         </span>
-        <p className="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">
+        <p className="font-serif text-2xl sm:text-3xl tracking-tight text-light-on-surface dark:text-dark-on-surface">
           How can I help today?
+        </p>
+        <p className="max-w-sm font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
+          Start with a question, an idea, or something you&apos;re working through.
         </p>
       </div>
     );
@@ -140,8 +143,8 @@ function ConversationMessageListComponent({
   onRetryMessages,
 }: ConversationMessageListProps) {
   return (
-    <div className="flex-1 overflow-y-auto px-4 sm:px-6 py-6">
-      <div className="max-w-3xl mx-auto min-h-full flex flex-col gap-5">
+    <div className="flex-1 overflow-y-auto px-3 sm:px-6 py-6 sm:py-8">
+      <div className="max-w-3xl mx-auto min-h-full flex flex-col gap-7">
         <CommittedMessagesFeed
           userName={userName}
           loadingMessagesForId={loadingMessagesForId}

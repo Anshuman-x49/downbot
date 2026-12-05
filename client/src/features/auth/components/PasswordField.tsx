@@ -43,7 +43,7 @@ export function PasswordField({
             type={visible ? "text" : "password"}
             aria-invalid={Boolean(error)}
             aria-describedby={describedBy}
-            className={`w-full pl-10 pr-11 py-gutter-md rounded-[13px] bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest font-body text-body-md text-light-on-surface dark:text-dark-on-surface placeholder:text-light-outline dark:placeholder:text-dark-outline shadow-[inset_0_1px_1px_rgba(255,255,255,0.04)] focus:outline-none ${className}`}
+            className={`w-full min-h-12 pl-10 pr-12 rounded-xl bg-transparent font-body text-body-md text-light-on-surface dark:text-dark-on-surface placeholder:text-light-outline dark:placeholder:text-dark-outline focus:outline-none ${className}`}
             {...inputProps}
           />
           <button
@@ -51,7 +51,7 @@ export function PasswordField({
             aria-label={visible ? "Hide password" : "Show password"}
             aria-pressed={visible}
             onClick={() => setVisible((prev) => !prev)}
-            className="absolute right-1.5 inline-flex items-center justify-center w-8 h-8 rounded-full text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high active:scale-[0.95] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary transition-[color,background-color,transform] duration-[280ms] ease-[cubic-bezier(0.32,0.72,0,1)]"
+            className="absolute right-1 inline-flex items-center justify-center w-10 h-10 rounded-xl text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary transition-colors"
           >
             {visible ? (
               <EyeOffIcon className="w-4 h-4" />

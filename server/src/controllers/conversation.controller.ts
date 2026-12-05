@@ -11,10 +11,11 @@ import AppError from "../utils/api/AppError.js";
 import { createMessage, listConversationMessages } from "../DAO/message.dao.js";
 import {
   AIMessage,
-  type AIMessageChunk,
+  AIMessageChunk,
   HumanMessage,
+  SystemMessage,
 } from "@langchain/core/messages";
-import model from "../services/ai/main.service.js";
+import { agent } from "../services/ai/main.service.js";
 import sendSuccess from "../utils/api/ApiResponse.js";
 
 /**
@@ -63,7 +64,24 @@ async function handleMessage(req: Request, res: Response, next: NextFunction) {
     conversationId: conversation._id,
   });
 
-  const stream = await model.stream(messages);
+  const streamMode = "messages";
+  const stream = await agent.stream(
+    {
+      messages: [
+        new SystemMessage(`
+        You are DownBot. Respond in concise, natural, conversational plain text.
+        Do not use Markdown formatting such as headings, bullets, numbered lists, tables, bold or italic text, or code fences. Prefer short paragraphs and ordinary line breaks.
+        `),
+        ...messages,
+      ],
+    },
+    {
+      streamMode,
+      configurable: {
+        userId: user,
+      },
+    },
+  );
 
   /** Configure the response as a server-sent event stream. */
   res.setHeader("Content-Type", "text/event-stream");
@@ -88,16 +106,18 @@ async function handleMessage(req: Request, res: Response, next: NextFunction) {
   let aiChunk: AIMessageChunk | null = null;
   try {
     /** Forward each generated chunk and accumulate it for conversation history. */
-    for await (const chunk of stream) {
-      if (clientGone) {
-        break;
+    for await (const [chunk] of stream) {
+      if (chunk instanceof AIMessageChunk) {
+        if (clientGone) {
+          break;
+        }
+        if (aiChunk == null) {
+          aiChunk = chunk as AIMessageChunk;
+        } else {
+          aiChunk = aiChunk.concat(chunk as AIMessageChunk);
+        }
+        res.write(`data: ${JSON.stringify({ chunk: chunk.content })}\n\n`);
       }
-      if (aiChunk == null) {
-        aiChunk = chunk;
-      } else {
-        aiChunk = aiChunk.concat(chunk);
-      }
-      res.write(`data: ${JSON.stringify({ chunk: chunk.content })}\n\n`);
     }
   } catch (streamError) {
     console.error("Stream error:", streamError);
@@ -168,7 +188,9 @@ async function getConversationMessages(
     return next(new AppError(404, "Conversation not found"));
   }
 
-  const messages = await listConversationMessages({ conversationId });
+  const messages = (await listConversationMessages({ conversationId })).filter(
+    (msg) => msg.role !== "tool",
+  );
 
   return sendSuccess({
     res,

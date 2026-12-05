@@ -30,11 +30,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${alata.variable} ${instrumentSans.variable} ${splineSansMono.variable} dark h-full antialiased`}
+      className={`${alata.variable} ${instrumentSans.variable} ${splineSansMono.variable} h-full antialiased`}
     >
       <body
         suppressHydrationWarning
-        className="min-h-dvh flex flex-col bg-light-surface dark:bg-dark-surface-dim text-light-on-surface dark:text-dark-on-surface font-body selection:bg-dark-primary/30 selection:text-dark-on-surface"
+        className="min-h-dvh flex flex-col bg-light-surface text-light-on-surface font-body selection:bg-light-primary/20 selection:text-light-on-surface"
       >
         <div aria-hidden="true" className="downbot-grain-overlay" />
         <AuthProvider>{children}</AuthProvider>

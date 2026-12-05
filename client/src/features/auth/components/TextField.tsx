@@ -33,9 +33,9 @@ export function TextField({
             id={id}
             aria-invalid={Boolean(error)}
             aria-describedby={describedBy}
-            className={`w-full ${
-              leadingIcon ? "pl-10" : "px-gutter-lg"
-            } pr-gutter-lg py-gutter-md rounded-[13px] bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest font-body text-body-md text-light-on-surface dark:text-dark-on-surface placeholder:text-light-outline dark:placeholder:text-dark-outline shadow-[inset_0_1px_1px_rgba(255,255,255,0.04)] focus:outline-none ${className}`}
+            className={`w-full min-h-12 ${
+              leadingIcon ? "pl-10" : "px-3.5"
+            } pr-3.5 rounded-xl bg-transparent font-body text-body-md text-light-on-surface dark:text-dark-on-surface placeholder:text-light-outline dark:placeholder:text-dark-outline focus:outline-none ${className}`}
             {...inputProps}
           />
         </div>
