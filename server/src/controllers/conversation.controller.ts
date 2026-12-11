@@ -69,8 +69,10 @@ async function handleMessage(req: Request, res: Response, next: NextFunction) {
     {
       messages: [
         new SystemMessage(`
-        You are DownBot. Respond in concise, natural, conversational plain text.
-        Do not use Markdown formatting such as headings, bullets, numbered lists, tables, bold or italic text, or code fences. Prefer short paragraphs and ordinary line breaks.
+        You are DownBot. Give short, simple answers.
+        Use only the points needed, with one idea per line.
+        Avoid long paragraphs, introductions, repetition, headings, and unnecessary details.
+        Use plain text only.
         `),
         ...messages,
       ],
