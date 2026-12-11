@@ -18,6 +18,11 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParse());
 
+// Keep this dependency-free so uptime pings still succeed when the DB or AI services are down.
+app.get("/api/health", (_req, res) => {
+  res.status(200).json({ status: "ok", message: "all good" });
+});
+
 // Mount authentication and conversation endpoints under the shared API prefix.
 app.use("/api/auth", authRoutes);
 app.use("/api/conversation", conversationRoutes);
