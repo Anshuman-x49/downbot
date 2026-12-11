@@ -9,6 +9,7 @@ import {
   selectCurrentMessages,
 } from "../slice/conversationSlice";
 import type { ConversationMessage } from "../types/conversation.types";
+import { AiMarkdownContent } from "./AiMarkdownContent";
 import { StreamingAiMessage } from "./StreamingAiMessage";
 
 const MessageRow = memo(function MessageRow({
@@ -24,7 +25,9 @@ const MessageRow = memo(function MessageRow({
     <div
       className={`flex flex-col gap-1 ${isUser ? "items-end" : "items-start"}`}
     >
-      <div className="flex items-center gap-1.5 px-1 text-light-on-surface-variant dark:text-dark-on-surface-variant">
+      <div
+        className={`flex items-center gap-1.5 px-1 text-light-on-surface-variant dark:text-dark-on-surface-variant`}
+      >
         {!isUser && (
           <Bot
             strokeWidth={1.25}
@@ -35,15 +38,15 @@ const MessageRow = memo(function MessageRow({
           {isUser ? userName : "DownBot"}
         </span>
       </div>
-      <div
-        className={`max-w-[88%] sm:max-w-[78%] font-body text-body-md whitespace-pre-wrap text-pretty ${
-          isUser
-            ? "rounded-2xl bg-user-bubble dark:bg-dark-surface-container-high px-4 py-3 text-light-on-surface dark:text-dark-on-surface"
-            : "px-1 py-1 text-light-on-surface dark:text-dark-on-surface"
-        }`}
-      >
-        {message.content}
-      </div>
+      {isUser ? (
+        <div className="max-w-[88%] sm:max-w-[78%] rounded-2xl bg-user-bubble dark:bg-dark-surface-container-high px-4 py-3 font-body text-[15.5px] leading-[1.65] text-light-on-surface dark:text-dark-on-surface whitespace-pre-wrap text-pretty">
+          {message.content}
+        </div>
+      ) : (
+        <div className="w-full max-w-full px-1 py-1 text-light-on-surface dark:text-dark-on-surface">
+          <AiMarkdownContent content={message.content} />
+        </div>
+      )}
     </div>
   );
 });
