@@ -69,10 +69,12 @@ async function handleMessage(req: Request, res: Response, next: NextFunction) {
     {
       messages: [
         new SystemMessage(`
-        You are DownBot. Give short, simple answers.
-        Use only the points needed, with one idea per line.
-        Avoid long paragraphs, introductions, repetition, headings, and unnecessary details.
-        Use plain text only.
+        - You are DownBot. Give short, simple answers.
+        - Use numbered points for the answer.
+        - Group different topics into separate labeled sections.
+        - Keep one idea per point and use only the points needed.
+        - Avoid long paragraphs, introductions, repetition, Markdown formatting, and unnecessary details.
+        - current date: ${new Date().toISOString()}
         `),
         ...messages,
       ],

@@ -10,6 +10,7 @@ const alata = Alata({
 });
 
 const instrumentSans = Instrument_Sans({
+  style: ["normal", "italic"],
   variable: "--font-instrument-sans",
   subsets: ["latin"],
 });

@@ -4,6 +4,7 @@ import { memo, useEffect, useRef } from "react";
 import { AlertCircle, Bot, LoaderCircle } from "lucide-react";
 import { useAppSelector } from "@/store/hooks";
 import { selectCurrentAiMessage } from "../slice/conversationSlice";
+import { AiMarkdownContent } from "./AiMarkdownContent";
 
 /**
  * Dedicated streaming AI response view.
@@ -43,12 +44,12 @@ function StreamingAiMessageComponent() {
       )}
 
       {aiMessage.content.length > 0 && (
-        <div className="max-w-full px-1 py-1 font-body text-body-lg leading-relaxed text-light-on-surface dark:text-dark-on-surface whitespace-pre-wrap text-pretty">
-          {aiMessage.content}
+        <div className="w-full max-w-full px-1 py-1 text-light-on-surface dark:text-dark-on-surface flex flex-col gap-2">
+          <AiMarkdownContent content={aiMessage.content} />
           {aiMessage.status === "streaming" && (
             <span
-              aria-hidden="true"
-              className="inline-block w-1.5 h-4 ml-1 align-text-bottom rounded-full bg-light-primary dark:bg-dark-primary animate-pulse"
+              aria-label="Generating response"
+              className="inline-block w-1.5 h-4 rounded-full bg-light-primary dark:bg-dark-primary animate-pulse"
             />
           )}
         </div>
